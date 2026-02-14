@@ -17,9 +17,9 @@ static int whitespace(char c) {
     return c == ' ' || c == '\n' || c == '\t';
 }
 
-/* Splits the input string into shell tokens and returns them in vector
- * Whitespace separates tokens, special characters form single tokens,
- * and quoted strings are one token */
+/* Splits the input string into tokens and returns them in vector
+ * Whitespace separate tokens, special character form single tokens,
+ * quoted string are one token */
 vect_t *tokenize(const char *input) {
     assert(input != NULL);
     vect_t *tokens = vect_new();
