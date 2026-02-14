@@ -31,8 +31,6 @@ vect_t *vect_new() {
   v->size = 0;
   v->capacity = VECT_INITIAL_CAPACITY;
   v->data = malloc(v->capacity * sizeof(char *));
-  assert(v->data != NULL);
-
   for (unsigned int i = 0; i < v->capacity; i++) {
     v->data[i] = NULL;
   }
