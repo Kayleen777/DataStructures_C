@@ -61,7 +61,7 @@ vect_t *tokenize(const char *input) {
             ++i;
             continue;
         }
-        /* Read normal word token */
+        /* Normal word token */
         int in = i;
         int out = 0;
         while (input[in] != '\0' && !whitespace(input[in]) &&
