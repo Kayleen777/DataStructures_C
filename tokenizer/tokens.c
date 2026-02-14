@@ -6,46 +6,15 @@
 #include "../vector/vect.h"
 #include "tokens.h"
 
-/* Checks for whitespace that separate tokens except in quotes */
-static int whitespace(char c) {
-    return c == ' ' || c == '\n' || c == '\t';
-}
-
 /* Checks for special character tokens */
 static int character(char c) {
     return c == '(' || c == ')' || c == '<' || c == '>' ||
          c == ';' || c == '|';
 }
 
-/* Copy next token substring into buf and terminate it
- Returns number of characters copied */
-static int read(const char *input, char *buf) {
-    int i = 0;
-    while (input[i] != '\0' && !whitespace(input[i]) &&
-        !character(input[i]) && input[i] != '"') {
-            buf[i] = input[i];
-            ++i;
-    }
-    buf[i] = '\0';
-    return i;
-}
-
-/* Read characters inside quotes into buf 
- Returns number of characters from input with quotes */
-static int read_quote(const char *input, char *buf) {
-    int i = 1;
-    int out = 0;
-    
-    while (input[i] != '\0' && input[i] != '"') {
-        buf[out] = input[i];
-        ++out;
-        ++i;
-    }
-    buf[out] = '\0';
-    if (input[i] == '"') {
-        i += 1;
-    }
-    return i;
+/* Checks for whitespace that separate tokens */
+static int whitespace(char c) {
+    return c == ' ' || c == '\n' || c == '\t';
 }
 
 /* Splits the input string into shell tokens and returns them in vector
@@ -66,11 +35,24 @@ vect_t *tokenize(const char *input) {
     }
         /* Quoted token */
         if (input[i] == '"') {
-        int used = read_quote(&input[i], buf);
+        int in = i + 1;
+        int out = 0;
+        
+        while (input[in] != '\0' && input[in] != '"') {
+            buf[out] = input[in];
+            ++out;
+            ++in;
+        }
+        buf[out] = '\0';
         vect_add(tokens, buf);
-        i += used;
+
+        if (input[i] == '"') {
+            in++;
+        }
+        i = in;
         continue;
         }
+
         /* Special one character token */
         if (character(input[i])) {
             buf[0] = input[i];
@@ -80,13 +62,22 @@ vect_t *tokenize(const char *input) {
             continue;
         }
         /* Read normal word token */
-        int used = read(&input[i], buf);
-        if (used > 0) {
+        int in = i;
+        int out = 0;
+        while (input[in] != '\0' && !whitespace(input[in]) &&
+            !character(input[in]) && input[in] != '"') {
+                buf[out] = input[in];
+                out++;
+                in++;
+            }
+
+        buf[out] = '\0';
+
+        if (out > 0) {
             vect_add(tokens, buf);
-            i += used;
-            continue;
         }
-        ++i;
+        i = in;
+        continue;
     }
     return tokens;
 }

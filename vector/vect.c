@@ -107,17 +107,17 @@ void vect_add(vect_t *v, const char *elt) {
   unsigned int new_capacity = v->capacity * VECT_GROWTH_FACTOR;
   char **new_data = realloc(v->data, new_capacity * sizeof(char *));
   assert(new_data != NULL);
+
   for (unsigned int i = v->capacity; i < new_capacity; i++) {
     new_data[i] = NULL;
   }
   v->data = new_data;
   v->capacity = new_capacity;
-}
+  }
   size_t len = strlen(elt);
   char *copy = malloc(len + 1);
   assert(copy != NULL);
   strcpy(copy, elt);
-
   v->data[v->size] = copy;
   v->size++;
 }
